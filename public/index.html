@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noise Machine</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #eef2f4;
+  --panel: #ffffff;
+  --ink: #14202a;
+  --muted: #5a6b77;
+  --line: #d3dde3;
+  --accent: #23788a;
+  --accent-ink: #ffffff;
+  --track: #cfdbe1;
+  --warning-bg: #fff5df;
+  --warning-ink: #6b4b00;
+  --warning-line: #e5c46b;
+
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e151b;
+    --panel: #162029;
+    --ink: #e2ecf1;
+    --muted: #8fa3b0;
+    --line: #26343f;
+    --accent: #6cc4d6;
+    --accent-ink: #0b1a20;
+    --track: #2a3a46;
+    --warning-bg: #332b18;
+    --warning-ink: #f2d98d;
+    --warning-line: #6f5b25;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e151b;
+  --panel: #162029;
+  --ink: #e2ecf1;
+  --muted: #8fa3b0;
+  --line: #26343f;
+  --accent: #6cc4d6;
+  --accent-ink: #0b1a20;
+  --track: #2a3a46;
+  --warning-bg: #332b18;
+  --warning-ink: #f2d98d;
+  --warning-line: #6f5b25;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  padding: 24px 16px 48px;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+header h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.panel h2 {
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scope-wrap {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+
+.scope-axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  padding: 4px 8px 6px;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#play {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 14px 28px;
+  border-radius: 999px;
+  min-width: 150px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+#play:hover {
+  filter: brightness(1.07);
+}
+
+.status {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.types input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.types label {
+  display: block;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.types label b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.types label span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.types input:checked + label {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.types input:focus-visible + label {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px 28px;
+}
+
+@media (min-width: 640px) {
+  .controls {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ctl {
+  min-width: 0;
+}
+
+.ctl .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ctl label {
+  font-weight: 600;
+}
+
+.ctl output {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  margin: 0;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+  margin-top: -8px;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.timer-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+#countdown {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  min-width: 5ch;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin: 10px 0 0;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin: 6px 0 0;
+}
+
+.warning {
+  display: none;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--warning-line);
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  font-size: 0.82rem;
+}
+
+.warning.show {
+  display: block;
+}
+
+.evidence ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.evidence li {
+  max-width: 68ch;
+}
+
+.evidence a {
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.secondary-btn {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.secondary-btn:hover {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+  <header>
+    <h1>Noise Machine</h1>
+    <p>Choose a broadband noise, shape the sound and optionally set a timer. Press Space to play or pause.</p>
+  </header>
+
+  <section class="panel stage" aria-label="Player">
+    <div>
+      <div class="scope-wrap">
+        <canvas id="scope" aria-label="Generated signal frequency spectrum" role="img"></canvas>
+      </div>
+
+      <div class="scope-axis" aria-hidden="true">
+        <span>20 Hz</span>
+        <span>200 Hz</span>
+        <span>2 kHz</span>
+        <span>20 kHz</span>
+      </div>
+
+      <p class="hint">
+        This graph shows the generated signal. It is not a calibrated sound-level meter and does not show the dBA reaching your ears.
+      </p>
+    </div>
+
+    <div class="transport">
+      <button id="play" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path id="playicon" d="M7 4v16l13-8z"/>
+        </svg>
+        <span id="playlabel">Play</span>
+      </button>
+
+      <span class="status" id="status">Stopped</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-mode">
+    <h2 id="h-mode">Starting point</h2>
+
+    <div class="types" role="radiogroup" aria-labelledby="h-mode">
+
+      <div>
+        <input type="radio" name="mode" id="m-sleep" value="sleep">
+        <label for="m-sleep">
+          <b>Sleep masking</b>
+          <span>Quiet, steady sound with a 30-minute timer</span>
+        </label>
+      </div>
+
+      <div>
+        <input type="radio" name="mode" id="m-work" value="work">
+        <label for="m-work">
+          <b>Focus</b>
+          <span>Quiet, steady sound with no timer</span>
+        </label>
+      </div>
+
+      <div>
+        <input type="radio" name="mode" id="m-custom" value="custom">
+        <label for="m-custom">
+          <b>Custom</b>
+          <span>Your own settings, no starting point</span>
+        </label>
+      </div>
+
+    </div>
+
+    <p class="hint" id="mode-hint" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-type">
+    <h2 id="h-type">Noise colour</h2>
+
+    <div class="types" role="radiogroup" aria-labelledby="h-type">
+
+      <div>
+        <input type="radio" name="type" id="t-white" value="white">
+        <label for="t-white">
+          <b>White</b>
+          <span>Equal power per Hz, usually heard as a bright hiss</span>
+        </label>
+      </div>
+
+      <div>
+        <input type="radio" name="type" id="t-pink" value="pink" checked>
+        <label for="t-pink">
+          <b>Pink</b>
+          <span>Less high-frequency energy than white noise</span>
+        </label>
+      </div>
+
+      <div>
+        <input type="radio" name="type" id="t-brown" value="brown">
+        <label for="t-brown">
+          <b>Brown / red</b>
+          <span>More strongly weighted toward low frequencies</span>
+        </label>
+      </div>
+
+    </div>
+
+    <p class="note">
+      These names describe different frequency spectra. Research does not establish one colour as best for sleep, concentration or general wellbeing. Brown noise in particular has little direct clinical or cognitive-outcome research.
+    </p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-pre">
+    <h2 id="h-pre">Sound-shape presets</h2>
+
+    <div class="chips" id="presets">
+      <button class="chip" type="button" data-preset="rain">Rain-like</button>
+      <button class="chip" type="button" data-preset="ocean">Ocean-like</button>
+      <button class="chip" type="button" data-preset="fan">Fan-like</button>
+      <button class="chip" type="button" data-preset="static">Static</button>
+      <button class="chip" type="button" data-preset="rumble">Deep rumble</button>
+    </div>
+
+    <p class="note">
+      These are synthetic sound-shaping presets for preference and masking. They are not recordings of natural environments and are not evidence-based treatments.
+    </p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-ctl">
+    <h2 id="h-ctl">Controls</h2>
+
+    <div class="controls">
+
+      <div class="ctl">
+        <div class="row">
+          <label for="volume">Page volume</label>
+          <output id="o-volume" for="volume"></output>
+        </div>
+
+        <input type="range" id="volume" min="0" max="100" step="1" value="15">
+
+        <p class="hint">
+          Start low and use only as much sound as you need. This percentage controls the signal sent by the page. It cannot tell you the actual sound level reaching your ears because that depends on your device, speakers or headphones, operating-system volume, distance and environment.
+        </p>
+
+        <div class="warning" id="volume-warning" role="status">
+          Page volume is above the middle of its range. This is not a calibrated safety threshold, because the real loudness also depends on your device volume. Check how it sounds and reduce it if needed, especially for long sessions or with headphones.
+        </div>
+      </div>
+
+      <div class="ctl">
+        <div class="row">
+          <label for="tone">Tone</label>
+          <output id="o-tone" for="tone"></output>
+        </div>
+
+        <input type="range" id="tone" min="-100" max="100" step="1" value="0">
+
+        <div class="ends">
+          <span>Warmer</span>
+          <span>Brighter</span>
+        </div>
+
+        <p class="hint">Tilts the balance of the sound. Warmer boosts the lows and softens the highs. Brighter does the opposite.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="row">
+          <label for="lowcut">Low cut</label>
+          <output id="o-lowcut" for="lowcut"></output>
+        </div>
+
+        <input type="range" id="lowcut" min="0" max="100" step="1" value="0">
+
+        <div class="ends">
+          <span>Full bass</span>
+          <span>Thin</span>
+        </div>
+
+        <p class="hint">Removes sound below the chosen frequency, which thins out bass rumble.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="row">
+          <label for="highcut">High cut</label>
+          <output id="o-highcut" for="highcut"></output>
+        </div>
+
+        <input type="range" id="highcut" min="0" max="100" step="1" value="100">
+
+        <div class="ends">
+          <span>Muffled</span>
+          <span>Full treble</span>
+        </div>
+
+        <p class="hint">Removes sound above the chosen frequency, which softens hiss and treble.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="row">
+          <label for="swell">Swell depth</label>
+          <output id="o-swell" for="swell"></output>
+        </div>
+
+        <input type="range" id="swell" min="0" max="100" step="1" value="0">
+
+        <div class="ends">
+          <span>Steady</span>
+          <span>Waves</span>
+        </div>
+
+        <p class="hint">How much the volume rises and falls, like waves. Off keeps the sound steady.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="row">
+          <label for="speed">Swell speed</label>
+          <output id="o-speed" for="speed"></output>
+        </div>
+
+        <input type="range" id="speed" min="0" max="100" step="1" value="30">
+
+        <div class="ends">
+          <span>Slow</span>
+          <span>Fast</span>
+        </div>
+
+        <p class="hint">How quickly the rise and fall repeats. It only has an effect when swell depth is above Off.</p>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button class="secondary-btn" id="reset" type="button">Reset safely</button>
+    </div>
+
+    <p class="note">
+      If the sound becomes uncomfortable, makes concentration harder, worsens tinnitus or headaches, or appears to disturb sleep, reduce the volume, change the sound or stop using it.
+    </p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-timer">
+    <h2 id="h-timer">Stop timer</h2>
+
+    <div class="timer-row">
+      <label for="timer" style="font-weight:600">Stop after</label>
+
+      <select id="timer">
+        <option value="0">Off</option>
+        <option value="15">15 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="60">1 hour</option>
+        <option value="90">90 minutes</option>
+        <option value="120">2 hours</option>
+        <option value="480">8 hours</option>
+      </select>
+
+      <span id="countdown" aria-live="off">--:--</span>
+    </div>
+
+    <p class="note">
+      The timer is a convenience feature, not a scientifically established dose. The sound fades during the final 20 seconds. The timer starts when you press Play.
+    </p>
+  </section>
+
+  <section class="panel evidence" aria-labelledby="h-ev">
+    <h2 id="h-ev">What stronger research supports</h2>
+
+    <ul>
+
+      <li>
+        <b>Sleep:</b>
+        research on continuous broadband noise for sleep is mixed and generally low certainty. A
+        <a href="https://pubmed.ncbi.nlm.nih.gov/34964434/" target="_blank" rel="noopener noreferrer">systematic review of environmental noise as a sleep aid</a>
+        found substantial variation between studies in sound type, participants, methods and outcomes. The evidence does not establish white, pink or brown noise as a generally superior sleep treatment.
+        Two lab studies point in different directions. A small
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5742584/" target="_blank" rel="noopener noreferrer">trial of 18 healthy adults</a>
+        found that broadband sound only about 6 dB above the room's background level shortened the time to reach stage 2 sleep (it was funded by a sound-machine maker). A
+        <a href="https://elib.dlr.de/224905/1/Basner%20et%20al%20-%20The%20efficacy%20of%20pink%20noise%20and%20earplugs%20for%20mitigating%20sleep%20disruption%20induced%20by%20environmental%20noise%20-%20Sleep%20Health%202026.pdf" target="_blank" rel="noopener noreferrer">2026 trial of pink noise and earplugs</a>
+        found pink noise reduced arousals and awakenings caused by aircraft noise, but earplugs worked better. A
+        <a href="https://academic.oup.com/sleep/article/49/5/zsag032/8456219" target="_blank" rel="noopener noreferrer">commentary on a companion study</a>
+        reports that continuous pink noise reduced REM sleep in a dose-dependent way, which is one reason to prefer a timer to all-night use.
+      </li>
+
+      <li>
+        <b>Masking unwanted sound:</b>
+        steady broadband sound can make other environmental sounds less noticeable. That does not necessarily mean it improves sleep itself. Added sound can also become disruptive, so the lowest useful level is a sensible starting point.
+      </li>
+
+      <li>
+        <b>Attention and focus:</b>
+        a
+        <a href="https://pubmed.ncbi.nlm.nih.gov/38428577/" target="_blank" rel="noopener noreferrer">meta-analysis of white and pink noise and attention</a>
+        found that effects differed between groups. Some attention-task benefits were reported in people with ADHD or elevated ADHD symptoms, while results in people without ADHD symptoms were not generally beneficial. This does not support treating broadband noise as a universal productivity aid.
+        Level also seems to matter. A
+        <a href="https://www.nature.com/articles/s41598-022-18862-w" target="_blank" rel="noopener noreferrer">study of neurotypical young adults</a>
+        compared white noise at 45 dB and 65 dB with ambient office noise, and the quieter level was the one that looked helpful. It was a small study.
+      </li>
+
+      <li>
+        <b>Brown noise:</b>
+        brown, also called red, noise is a well-defined type of broadband noise with greater low-frequency emphasis. There is much less direct research on brown noise for sleep or cognitive performance than there is for white or pink noise, so claims that it is especially effective for sleep or concentration are not well established.
+      </li>
+
+      <li>
+        <b>Deep sleep and memory:</b>
+        some laboratory research has investigated brief pink-noise pulses synchronised to particular phases of slow-wave brain activity. Those systems use brain monitoring and precisely timed stimulation. Continuous pink noise from a browser-based noise generator is not the same intervention, so findings from closed-loop stimulation should not be used to claim that this page improves deep sleep or memory.
+      </li>
+
+      <li>
+        <b>Hearing safety:</b>
+        sound exposure depends on both level and duration. High sound levels can damage hearing. A browser volume percentage cannot be converted reliably into dBA because output varies substantially between devices, speakers, headphones and system settings.
+      </li>
+
+      <li>
+        <b>Headphones and earbuds:</b>
+        sound delivered close to the ear can produce higher exposure than expected from the page's volume setting. Keep listening levels conservative and take particular care with long sessions.
+      </li>
+
+      <li>
+        <b>Babies and children:</b>
+        reviews of infant sleep machines have found that some devices can produce potentially excessive sound levels at close distances. If sound is used for a baby or child, an adult should control it, keep the source away from the cot or bed, use the minimum useful level and avoid unnecessary prolonged exposure. As general precautions that are not from that review, do not place a sound-producing device in or on a baby's cot, and do not use headphones or earbuds on a sleeping baby.
+        See the
+        <a href="https://pubmed.ncbi.nlm.nih.gov/38663282/" target="_blank" rel="noopener noreferrer">review of paediatric white-noise exposure and hearing risk</a>.
+      </li>
+
+      <li>
+        <b>Tinnitus:</b>
+        some people use background sound to make tinnitus less noticeable, but evidence does not establish masking noise by itself as an effective treatment. A
+        <a href="https://www.cochrane.org/evidence/CD006371_sound-therapy-masking-management-tinnitus-adults" target="_blank" rel="noopener noreferrer">Cochrane review of sound therapy for tinnitus</a>
+        found insufficient evidence to establish a clear benefit from masking devices alone. Persistent, one-sided, pulsatile, sudden or troubling tinnitus should be discussed with an appropriate health professional.
+      </li>
+
+      <li>
+        <b>Sound-level apps:</b>
+        phone apps can sometimes provide a rough indication of environmental sound, but accuracy depends on the phone, microphone, software and calibration. Do not assume an uncalibrated phone app provides a precise hearing-safety measurement.
+      </li>
+
+    </ul>
+
+    <p class="note">
+      General information only. This page is a sound generator, not a medical device and not a treatment for insomnia, ADHD, tinnitus or another health condition.
+    </p>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- State and persistence ---------- */
+
+  var DEFAULTS = {
+    mode: "",
+    type: "pink",
+    volume: 15,
+    tone: 0,
+    lowcut: 0,
+    highcut: 100,
+    swell: 0,
+    speed: 30,
+    timer: 0
+  };
+
+  var state = Object.assign({}, DEFAULTS);
+
+  /*
+    Restore preferences, but deliberately do not restore volume.
+    Output level varies between devices, so reopening the page should
+    start from a conservative level rather than a previously saved one.
+  */
+  try {
+    var saved = JSON.parse(localStorage.getItem("noise-machine") || "null");
+
+    if (saved && typeof saved === "object") {
+      Object.keys(DEFAULTS).forEach(function (k) {
+        if (
+          k !== "volume" &&
+          typeof saved[k] === typeof DEFAULTS[k]
+        ) {
+          state[k] = saved[k];
+        }
+      });
+    }
+  } catch (e) {}
+
+  state.volume = DEFAULTS.volume;
+
+  var MODE_PRESET = {
+    sleep: "sleep",
+    work: "focus"
+  };
+
+  var MODE_HINTS = {
+    sleep:
+      "A quiet masking starting point with a convenience timer. Research does not establish pink noise, this volume or 30 minutes as an optimal sleep treatment. In one lab study, pink noise left on all night reduced REM sleep, so a timer may suit you better than all-night use. Adjust to preference and stop if the sound disturbs your sleep.",
+
+    work:
+      "A quiet masking starting point. Broadband noise is not a universal focus aid. Research suggests effects can differ between people, including according to attention characteristics.",
+
+    "":
+      "Custom settings. Noise colour and sound shaping are mainly preference choices because research does not establish one configuration as best."
+  };
+
+  function persist() {
+    try {
+      var toSave = Object.assign({}, state);
+
+      /*
+        Do not persist volume.
+      */
+      delete toSave.volume;
+
+      localStorage.setItem(
+        "noise-machine",
+        JSON.stringify(toSave)
+      );
+    } catch (e) {}
+  }
+
+  var PRESETS = {
+    sleep: {
+      type: "pink",
+      volume: 12,
+      tone: 0,
+      lowcut: 0,
+      highcut: 80,
+      swell: 0,
+      speed: 30,
+      timer: 30
+    },
+
+    focus: {
+      type: "pink",
+      volume: 15,
+      tone: 0,
+      lowcut: 0,
+      highcut: 100,
+      swell: 0,
+      speed: 30,
+      timer: 0
+    },
+
+    rain: {
+      type: "pink",
+      tone: -10,
+      lowcut: 10,
+      highcut: 85,
+      swell: 12,
+      speed: 20
+    },
+
+    ocean: {
+      type: "brown",
+      tone: 10,
+      lowcut: 0,
+      highcut: 75,
+      swell: 70,
+      speed: 12
+    },
+
+    fan: {
+      type: "white",
+      tone: -35,
+      lowcut: 25,
+      highcut: 70,
+      swell: 0,
+      speed: 30
+    },
+
+    static: {
+      type: "white",
+      tone: 0,
+      lowcut: 0,
+      highcut: 100,
+      swell: 0,
+      speed: 30
+    },
+
+    rumble: {
+      type: "brown",
+      tone: -40,
+      lowcut: 0,
+      highcut: 55,
+      swell: 0,
+      speed: 30
+    }
+  };
+
+  /* ---------- Mappings ---------- */
+
+  function cutFreq(v) {
+    return 20 * Math.pow(1000, v / 100);
+  }
+
+  function volGain(v) {
+    var x = v / 100;
+    return x * x;
+  }
+
+  function swellHz(v) {
+    return 0.05 * Math.pow(60, v / 100);
+  }
+
+  function fmtHz(f) {
+    return f >= 1000
+      ? (f / 1000).toFixed(f >= 10000 ? 0 : 1) + " kHz"
+      : Math.round(f) + " Hz";
+  }
+
+  var els = {};
+
+  [
+    "volume",
+    "tone",
+    "lowcut",
+    "highcut",
+    "swell",
+    "speed",
+    "timer",
+    "play",
+    "playlabel",
+    "playicon",
+    "status",
+    "countdown",
+    "scope",
+    "reset"
+  ].forEach(function (id) {
+    els[id] = document.getElementById(id);
+  });
+
+  var out = {};
+
+  [
+    "volume",
+    "tone",
+    "lowcut",
+    "highcut",
+    "swell",
+    "speed"
+  ].forEach(function (id) {
+    out[id] = document.getElementById("o-" + id);
+  });
+
+  function labelFor(id) {
+    var v = state[id];
+
+    switch (id) {
+      case "volume":
+        return v + "%";
+
+      case "tone":
+        return v === 0
+          ? "Neutral"
+          : v < 0
+            ? "Warmer " + (-v)
+            : "Brighter " + v;
+
+      case "lowcut":
+        return v === 0
+          ? "Off"
+          : fmtHz(cutFreq(v));
+
+      case "highcut":
+        return v === 100
+          ? "Off"
+          : fmtHz(cutFreq(v));
+
+      case "swell":
+        return v === 0
+          ? "Off"
+          : v + "%";
+
+      case "speed":
+        return swellHz(v).toFixed(2) + " Hz";
+    }
+  }
+
+  function updateVolumeWarning() {
+    var warning = document.getElementById("volume-warning");
+
+    if (!warning) return;
+
+    /*
+      This is deliberately a UI caution rather than a claim that
+      50% corresponds to a particular acoustic exposure.
+    */
+    warning.classList.toggle(
+      "show",
+      state.volume > 50
+    );
+  }
+
+  /* ---------- Audio graph ---------- */
+
+  var ctx = null;
+  var nodes = null;
+  var playing = false;
+  var pauseToken = 0;
+
+  function makeBuffer(type) {
+    var seconds = 6;
+    var rate = ctx.sampleRate;
+    var len = seconds * rate;
+
+    var buf = ctx.createBuffer(
+      2,
+      len,
+      rate
+    );
+
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch);
+
+      var b0 = 0;
+      var b1 = 0;
+      var b2 = 0;
+      var b3 = 0;
+      var b4 = 0;
+      var b5 = 0;
+      var b6 = 0;
+      var last = 0;
+
+      for (var i = 0; i < len; i++) {
+        var w = Math.random() * 2 - 1;
+
+        if (type === "white") {
+          d[i] = w * 0.5;
+        } else if (type === "pink") {
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+
+          d[i] =
+            (
+              b0 +
+              b1 +
+              b2 +
+              b3 +
+              b4 +
+              b5 +
+              b6 +
+              w * 0.5362
+            ) * 0.11;
+
+          b6 = w * 0.115926;
+        } else {
+          /*
+            Brown/red-noise approximation.
+          */
+          last = (last + 0.02 * w) / 1.02;
+          d[i] = last * 3.5;
+        }
+      }
+
+      /*
+        Crossfade the loop seam to reduce clicks.
+      */
+      var fade = Math.floor(rate * 0.05);
+
+      for (var j = 0; j < fade; j++) {
+        var t = j / fade;
+
+        d[len - fade + j] =
+          d[len - fade + j] * (1 - t) +
+          d[j] * t;
+      }
+    }
+
+    return buf;
+  }
+
+  function build() {
+    var AC =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    ctx = new AC();
+
+    var n = {
+      src: {},
+      mix: {}
+    };
+
+    var sum = ctx.createGain();
+
+    ["white", "pink", "brown"].forEach(function (t) {
+      var s = ctx.createBufferSource();
+
+      s.buffer = makeBuffer(t);
+      s.loop = true;
+
+      var g = ctx.createGain();
+
+      g.gain.value =
+        t === state.type ? 1 : 0;
+
+      s.connect(g);
+      g.connect(sum);
+      s.start();
+
+      n.src[t] = s;
+      n.mix[t] = g;
+    });
+
+    n.hp = ctx.createBiquadFilter();
+    n.hp.type = "highpass";
+    n.hp.Q.value = 0.707;
+
+    n.lowShelf = ctx.createBiquadFilter();
+    n.lowShelf.type = "lowshelf";
+    n.lowShelf.frequency.value = 500;
+
+    n.highShelf = ctx.createBiquadFilter();
+    n.highShelf.type = "highshelf";
+    n.highShelf.frequency.value = 2000;
+
+    n.lp = ctx.createBiquadFilter();
+    n.lp.type = "lowpass";
+    n.lp.Q.value = 0.707;
+
+    n.swellGain = ctx.createGain();
+
+    n.lfo = ctx.createOscillator();
+    n.lfo.type = "sine";
+
+    n.lfoAmt = ctx.createGain();
+
+    n.lfo.connect(n.lfoAmt);
+    n.lfoAmt.connect(n.swellGain.gain);
+    n.lfo.start();
+
+    /*
+      Timer fade.
+    */
+    n.fade = ctx.createGain();
+
+    /*
+      Master gain.
+    */
+    n.master = ctx.createGain();
+    n.master.gain.value = 0;
+
+    n.analyser = ctx.createAnalyser();
+    n.analyser.fftSize = 2048;
+    n.analyser.smoothingTimeConstant = 0.85;
+    n.analyser.minDecibels = -100;
+    n.analyser.maxDecibels = -20;
+
+    sum.connect(n.hp);
+    n.hp.connect(n.lowShelf);
+    n.lowShelf.connect(n.highShelf);
+    n.highShelf.connect(n.lp);
+    n.lp.connect(n.swellGain);
+    n.swellGain.connect(n.fade);
+    n.fade.connect(n.master);
+    n.master.connect(n.analyser);
+    n.analyser.connect(ctx.destination);
+
+    nodes = n;
+
+    applyAll(true);
+  }
+
+  function applyAll(immediate) {
+    if (!nodes) return;
+
+    var t = ctx.currentTime;
+    var k = immediate ? 0.001 : 0.03;
+
+    nodes.hp.frequency.setTargetAtTime(
+      state.lowcut === 0
+        ? 10
+        : cutFreq(state.lowcut),
+      t,
+      k
+    );
+
+    nodes.lp.frequency.setTargetAtTime(
+      state.highcut === 100
+        ? 22000
+        : cutFreq(state.highcut),
+      t,
+      k
+    );
+
+    nodes.lowShelf.gain.setTargetAtTime(
+      -state.tone * 0.12,
+      t,
+      k
+    );
+
+    nodes.highShelf.gain.setTargetAtTime(
+      state.tone * 0.12,
+      t,
+      k
+    );
+
+    var depth =
+      state.swell / 100;
+
+    nodes.swellGain.gain.setTargetAtTime(
+      1 - depth / 2,
+      t,
+      k
+    );
+
+    nodes.lfoAmt.gain.setTargetAtTime(
+      depth / 2,
+      t,
+      k
+    );
+
+    nodes.lfo.frequency.setTargetAtTime(
+      swellHz(state.speed),
+      t,
+      k
+    );
+
+    ["white", "pink", "brown"].forEach(function (ty) {
+      nodes.mix[ty].gain.setTargetAtTime(
+        ty === state.type ? 1 : 0,
+        t,
+        0.08
+      );
+    });
+
+    if (playing) {
+      nodes.master.gain.setTargetAtTime(
+        volGain(state.volume),
+        t,
+        0.05
+      );
+    }
+  }
+
+  /* ---------- Transport ---------- */
+
+  var timerEnd = null;
+
+  var ICON_PLAY =
+    "M7 4v16l13-8z";
+
+  var ICON_PAUSE =
+    "M6 4h4v16H6zM14 4h4v16h-4z";
+
+  function setUI() {
+    els.playlabel.textContent =
+      playing ? "Pause" : "Play";
+
+    els.playicon.setAttribute(
+      "d",
+      playing
+        ? ICON_PAUSE
+        : ICON_PLAY
+    );
+
+    els.play.setAttribute(
+      "aria-pressed",
+      String(playing)
+    );
+
+    els.status.textContent =
+      playing
+        ? "Playing " + state.type + " noise"
+        : "Stopped";
+  }
+
+  function startTimerIfSet() {
+    timerEnd =
+      state.timer > 0
+        ? Date.now() +
+          state.timer * 60000
+        : null;
+
+    tick();
+  }
+
+  function play() {
+    if (!ctx) {
+      build();
+    }
+
+    pauseToken++;
+
+    ctx.resume()
+      .then(function () {
+        playing = true;
+
+        /*
+          Reset timer fade.
+        */
+        nodes.fade.gain.cancelScheduledValues(
+          ctx.currentTime
+        );
+
+        nodes.fade.gain.setValueAtTime(
+          1,
+          ctx.currentTime
+        );
+
+        /*
+          Gentle start-up fade.
+        */
+        nodes.master.gain.cancelScheduledValues(
+          ctx.currentTime
+        );
+
+        nodes.master.gain.setValueAtTime(
+          0,
+          ctx.currentTime
+        );
+
+        nodes.master.gain.linearRampToValueAtTime(
+          volGain(state.volume),
+          ctx.currentTime + 2
+        );
+
+        startTimerIfSet();
+        setUI();
+        loop();
+      })
+      .catch(function () {
+        els.status.textContent =
+          "Your browser blocked audio. Press Play again.";
+      });
+  }
+
+  function pause() {
+    if (!ctx) return;
+
+    playing = false;
+    timerEnd = null;
+
+    var token =
+      ++pauseToken;
+
+    nodes.master.gain.setTargetAtTime(
+      0,
+      ctx.currentTime,
+      0.08
+    );
+
+    setTimeout(function () {
+      if (
+        token === pauseToken &&
+        !playing
+      ) {
+        ctx.suspend();
+      }
+    }, 500);
+
+    setUI();
+    tick();
+  }
+
+  els.play.addEventListener(
+    "click",
+    function () {
+      playing
+        ? pause()
+        : play();
+    }
+  );
+
+  document.addEventListener(
+    "keydown",
+    function (e) {
+      if (
+        e.code === "Space" &&
+        !/^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(
+          e.target.tagName
+        )
+      ) {
+        e.preventDefault();
+
+        playing
+          ? pause()
+          : play();
+      }
+    }
+  );
+
+  /* ---------- Timer ---------- */
+
+  function fmtTime(ms) {
+    var s =
+      Math.max(
+        0,
+        Math.ceil(ms / 1000)
+      );
+
+    var h =
+      Math.floor(s / 3600);
+
+    var m =
+      Math.floor(
+        (s % 3600) / 60
+      );
+
+    var sec =
+      s % 60;
+
+    var mm =
+      (m < 10 ? "0" : "") + m;
+
+    var ss =
+      (sec < 10 ? "0" : "") + sec;
+
+    return h > 0
+      ? h + ":" + mm + ":" + ss
+      : mm + ":" + ss;
+  }
+
+  function tick() {
+    if (!timerEnd) {
+      els.countdown.textContent =
+        state.timer > 0
+          ? fmtTime(
+              state.timer * 60000
+            )
+          : "--:--";
+
+      return;
+    }
+
+    var left =
+      timerEnd - Date.now();
+
+    els.countdown.textContent =
+      fmtTime(left);
+
+    if (
+      nodes &&
+      playing
+    ) {
+      var f =
+        Math.min(
+          1,
+          Math.max(
+            0,
+            left / 20000
+          )
+        );
+
+      nodes.fade.gain.setTargetAtTime(
+        f,
+        ctx.currentTime,
+        0.1
+      );
+    }
+
+    if (left <= 0) {
+      pause();
+    }
+  }
+
+  setInterval(
+    tick,
+    250
+  );
+
+  /* ---------- Spectrum ---------- */
+
+  var cv = els.scope;
+  var g2 = cv.getContext("2d");
+  var dpr = 1;
+  var raf = 0;
+
+  function css(name) {
+    return getComputedStyle(
+      document.documentElement
+    )
+      .getPropertyValue(name)
+      .trim();
+  }
+
+  function resize() {
+    dpr =
+      window.devicePixelRatio || 1;
+
+    var r =
+      cv.getBoundingClientRect();
+
+    cv.width =
+      Math.round(
+        r.width * dpr
+      );
+
+    cv.height =
+      Math.round(
+        r.height * dpr
+      );
+
+    draw();
+  }
+
+  function draw() {
+    var w = cv.width;
+    var h = cv.height;
+
+    g2.clearRect(
+      0,
+      0,
+      w,
+      h
+    );
+
+    g2.fillStyle =
+      css("--panel");
+
+    g2.fillRect(
+      0,
+      0,
+      w,
+      h
+    );
+
+    g2.strokeStyle =
+      css("--line");
+
+    g2.lineWidth =
+      1 * dpr;
+
+    [0.25, 0.5, 0.75].forEach(
+      function (p) {
+        g2.beginPath();
+
+        g2.moveTo(
+          p * w,
+          0
+        );
+
+        g2.lineTo(
+          p * w,
+          h
+        );
+
+        g2.stroke();
+      }
+    );
+
+    var pts = 120;
+    var data = null;
+    var bins = 0;
+    var nyq = 0;
+
+    if (
+      nodes &&
+      playing
+    ) {
+      bins =
+        nodes.analyser.frequencyBinCount;
+
+      data =
+        new Float32Array(bins);
+
+      nodes.analyser.getFloatFrequencyData(
+        data
+      );
+
+      nyq =
+        ctx.sampleRate / 2;
+    }
+
+    var min = -100;
+    var max = -20;
+
+    g2.beginPath();
+    g2.moveTo(0, h);
+
+    for (
+      var i = 0;
+      i <= pts;
+      i++
+    ) {
+      var f =
+        20 *
+        Math.pow(
+          1000,
+          i / pts
+        );
+
+      var y = h;
+
+      if (data) {
+        var idx =
+          f / nyq * bins;
+
+        var lo =
+          Math.floor(idx);
+
+        var hi =
+          Math.min(
+            bins - 1,
+            lo + 1
+          );
+
+        var fr =
+          idx - lo;
+
+        var db =
+          data[lo] * (1 - fr) +
+          data[hi] * fr;
+
+        y =
+          h -
+          Math.max(
+            0,
+            Math.min(
+              1,
+              (db - min) /
+              (max - min)
+            )
+          ) * h;
+      }
+
+      g2.lineTo(
+        i / pts * w,
+        y
+      );
+    }
+
+    g2.lineTo(w, h);
+    g2.closePath();
+
+    var grad =
+      g2.createLinearGradient(
+        0,
+        0,
+        0,
+        h
+      );
+
+    var acc =
+      css("--accent");
+
+    grad.addColorStop(
+      0,
+      acc
+    );
+
+    grad.addColorStop(
+      1,
+      "transparent"
+    );
+
+    g2.globalAlpha =
+      0.35;
+
+    g2.fillStyle =
+      grad;
+
+    g2.fill();
+
+    g2.globalAlpha =
+      1;
+
+    g2.strokeStyle =
+      acc;
+
+    g2.lineWidth =
+      2 * dpr;
+
+    g2.stroke();
+  }
+
+  function loop() {
+    cancelAnimationFrame(raf);
+
+    (function frame() {
+      draw();
+
+      if (playing) {
+        raf =
+          requestAnimationFrame(
+            frame
+          );
+      } else {
+        draw();
+      }
+    })();
+  }
+
+  window.addEventListener(
+    "resize",
+    resize
+  );
+
+  if (window.matchMedia) {
+    var colourScheme =
+      window.matchMedia(
+        "(prefers-color-scheme: dark)"
+      );
+
+    if (colourScheme.addEventListener) {
+      colourScheme.addEventListener(
+        "change",
+        draw
+      );
+    }
+  }
+
+  /* ---------- UI wiring ---------- */
+
+  function syncInputs() {
+    [
+      "volume",
+      "tone",
+      "lowcut",
+      "highcut",
+      "swell",
+      "speed"
+    ].forEach(function (id) {
+      els[id].value =
+        state[id];
+
+      out[id].textContent =
+        labelFor(id);
+    });
+
+    els.timer.value =
+      String(state.timer);
+
+    var r =
+      document.getElementById(
+        "t-" + state.type
+      );
+
+    if (r) {
+      r.checked = true;
+    }
+
+    setModeUI();
+    setUI();
+    updateVolumeWarning();
+    tick();
+  }
+
+  function setModeUI() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll(
+        'input[name="mode"]'
+      ),
+      function (x) {
+        x.checked =
+          x.value === (state.mode || "custom");
+      }
+    );
+
+    document.getElementById(
+      "mode-hint"
+    ).textContent =
+      MODE_HINTS[state.mode] ||
+      MODE_HINTS[""];
+  }
+
+  function clearMode() {
+    if (state.mode) {
+      state.mode = "";
+      setModeUI();
+    }
+  }
+
+  Array.prototype.forEach.call(
+    document.querySelectorAll(
+      'input[name="mode"]'
+    ),
+    function (m) {
+      m.addEventListener(
+        "change",
+        function () {
+          if (m.value === "custom") {
+            clearMode();
+            persist();
+            return;
+          }
+
+          Object.assign(
+            state,
+            PRESETS[
+              MODE_PRESET[m.value]
+            ],
+            {
+              mode: m.value
+            }
+          );
+
+          syncInputs();
+          applyAll();
+          persist();
+
+          if (playing) {
+            startTimerIfSet();
+          }
+        }
+      );
+    }
+  );
+
+  [
+    "volume",
+    "tone",
+    "lowcut",
+    "highcut",
+    "swell",
+    "speed"
+  ].forEach(function (id) {
+    els[id].addEventListener(
+      "input",
+      function () {
+        clearMode();
+
+        state[id] =
+          Number(
+            els[id].value
+          );
+
+        out[id].textContent =
+          labelFor(id);
+
+        if (id === "volume") {
+          updateVolumeWarning();
+        }
+
+        applyAll();
+        persist();
+      }
+    );
+  });
+
+  Array.prototype.forEach.call(
+    document.querySelectorAll(
+      'input[name="type"]'
+    ),
+    function (r) {
+      r.addEventListener(
+        "change",
+        function () {
+          clearMode();
+
+          state.type =
+            r.value;
+
+          applyAll();
+          setUI();
+          persist();
+        }
+      );
+    }
+  );
+
+  els.timer.addEventListener(
+    "change",
+    function () {
+      clearMode();
+
+      state.timer =
+        Number(
+          els.timer.value
+        );
+
+      persist();
+
+      if (playing) {
+        startTimerIfSet();
+      } else {
+        tick();
+      }
+    }
+  );
+
+  document.getElementById(
+    "presets"
+  ).addEventListener(
+    "click",
+    function (e) {
+      var b =
+        e.target.closest(
+          "[data-preset]"
+        );
+
+      if (!b) return;
+
+      Object.assign(
+        state,
+        PRESETS[
+          b.getAttribute(
+            "data-preset"
+          )
+        ],
+        {
+          mode: ""
+        }
+      );
+
+      syncInputs();
+      applyAll();
+      persist();
+
+      if (playing) {
+        startTimerIfSet();
+      }
+    }
+  );
+
+  els.reset.addEventListener(
+    "click",
+    function () {
+      Object.assign(
+        state,
+        DEFAULTS
+      );
+
+      try {
+        localStorage.removeItem(
+          "noise-machine"
+        );
+      } catch (e) {}
+
+      syncInputs();
+      applyAll();
+
+      if (playing) {
+        startTimerIfSet();
+      }
+    }
+  );
+
+  syncInputs();
+  resize();
+
+})();
+</script>
+
+</body>
+</html>
