@@ -1329,6 +1329,17 @@ select {
   }
 
   function play() {
+    /*
+      iPhone/iPad: Web Audio defaults to the "ambient" audio session,
+      which is silenced by the ring/silent switch. Ask for "playback"
+      so the sound is audible. Ignored where unsupported.
+    */
+    try {
+      if (navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+
     if (!ctx) {
       build();
     }
